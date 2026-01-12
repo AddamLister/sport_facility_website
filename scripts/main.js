@@ -8,6 +8,7 @@ import ReservationView from './views/ReservationView.js';
 import HistoryView from './views/HistoryView.js';
 import ReviewsView from './views/ReviewsView.js';
 import HelpView from './views/HelpView.js';
+import ProfileView from './views/ProfileView.js';
 
 // Init Store
 store.init();
@@ -23,7 +24,8 @@ const routes = {
     '/reservation': { view: ReservationView, protected: true },
     '/history': { view: HistoryView, protected: true },
     '/reviews': { view: ReviewsView }, // Publicly viewable
-    '/help': { view: HelpView, protected: true }
+    '/help': { view: HelpView, protected: true },
+    '/profile': { view: ProfileView, protected: true }
     // Add other routes as we build them
 };
 
@@ -42,6 +44,9 @@ export function updateNavbar() {
 
     if (user) {
         nav.style.display = 'block'; // Ensure visible if previously hidden
+        // Calculate Unread Notifications
+        const unreadCount = (store.state.notifications || []).filter(n => !n.read).length;
+
         nav.innerHTML = `
             <div class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-50 font-display">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -73,18 +78,19 @@ export function updateNavbar() {
 
                         <!-- Right Side: User Profile -->
                         <div class="flex items-center gap-4">
-                            <div class="flex items-center gap-3 bg-slate-50 px-3 py-1.5 rounded-full border border-slate-100">
-                                <div class="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                            <a href="/profile" data-link class="relative flex items-center gap-3 bg-slate-50 px-3 py-1.5 rounded-full border border-slate-100 hover:bg-slate-100 transition-colors cursor-pointer group">
+                                <div class="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors relative">
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                                         <circle cx="12" cy="7" r="4"></circle>
                                     </svg>
+                                    ${unreadCount > 0 ? `<div class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-[10px] text-white flex items-center justify-center font-bold border-2 border-white">${unreadCount}</div>` : ''}
                                 </div>
                                 <div class="flex flex-col text-xs">
                                     <span class="font-bold text-slate-700">${user.name.split(' ')[0]}</span>
                                     <span class="text-slate-500 uppercase tracking-wider font-semibold" style="font-size: 0.65rem;">${user.type.toLowerCase()}</span>
                                 </div>
-                            </div>
+                            </a>
                             <button id="logout-btn" class="p-2 text-slate-400 hover:text-red-600 transition-colors rounded-full hover:bg-red-50" title="Logout">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
@@ -116,6 +122,9 @@ export function updateNavbar() {
         */
     }
 }
+
+// Listen for store updates to refresh navbar (e.g., new notifications)
+window.addEventListener('store-update', updateNavbar);
 
 // Initial Nav Render
 updateNavbar();

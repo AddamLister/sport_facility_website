@@ -53,11 +53,19 @@ export default {
                         <button class="px-6 py-2 rounded-lg text-sm font-bold transition-all text-slate-500 hover:text-slate-700" id="tab-history">History</button>
                     </div>
 
-                    <!-- Filter (Visual Only) -->
-                    <button class="flex items-center gap-2 text-slate-500 font-bold text-sm hover:text-slate-700 transition-colors self-end sm:self-auto">
-                        <span class="material-symbols-outlined text-lg">filter_list</span>
-                        Filter by Facility
-                    </button>
+                    <!-- Filter -->
+                    <div class="relative group">
+                        <select id="facility-filter" class="appearance-none bg-white pl-10 pr-10 py-2.5 rounded-xl text-sm font-bold text-slate-600 border border-slate-200 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all cursor-pointer shadow-sm">
+                            <option value="All">All Facilities</option>
+                            <option value="Badminton">Badminton Court</option>
+                            <option value="Tennis">Tennis Court</option>
+                            <option value="Volleyball">Volleyball Court</option>
+                            <option value="Swimming">Swimming Pool</option>
+                            <option value="Gym">Gymnasium</option>
+                        </select>
+                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-hover:text-primary transition-colors text-lg">filter_list</span>
+                        <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-lg">expand_more</span>
+                    </div>
                 </div>
 
                 <!-- Reservations Grid -->
@@ -85,6 +93,7 @@ export default {
     },
     afterRender: () => {
         let activeTab = 'Upcoming';
+        let activeFilter = 'All';
         const grid = document.getElementById('reservations-grid');
         const emptyState = document.getElementById('empty-state');
         const statUpcoming = document.getElementById('stat-upcoming');
@@ -92,6 +101,7 @@ export default {
 
         const tabUpcoming = document.getElementById('tab-upcoming');
         const tabHistory = document.getElementById('tab-history');
+        const facilityFilter = document.getElementById('facility-filter');
 
         // Helpers
         const getTagColor = (status) => {
@@ -205,12 +215,23 @@ export default {
             const allReservations = store.state.reservations || [];
 
             // Filter logic
+            // Filter logic
             const filtered = allReservations.filter(r => {
+                // 1. Tab Filter
+                let tabMatch = false;
                 if (activeTab === 'Upcoming') {
-                    return r.status === 'Confirmed' || r.status === 'Pending Approval';
+                    tabMatch = r.status === 'Confirmed' || r.status === 'Pending Approval';
                 } else {
-                    return r.status === 'Completed' || r.status === 'Cancelled';
+                    tabMatch = r.status === 'Completed' || r.status === 'Cancelled';
                 }
+
+                // 2. Facility Filter
+                let facilityMatch = true;
+                if (activeFilter !== 'All') {
+                    facilityMatch = r.sport.includes(activeFilter) || r.facility.includes(activeFilter);
+                }
+
+                return tabMatch && facilityMatch;
             });
 
             // Update Stats
@@ -310,6 +331,14 @@ export default {
             tabUpcoming.className = 'px-6 py-2 rounded-lg text-sm font-bold transition-all text-slate-500 hover:text-slate-700';
             renderGrid();
         });
+
+        // Filter Listener
+        if (facilityFilter) {
+            facilityFilter.addEventListener('change', (e) => {
+                activeFilter = e.target.value;
+                renderGrid();
+            });
+        }
 
         // Init
         renderGrid();

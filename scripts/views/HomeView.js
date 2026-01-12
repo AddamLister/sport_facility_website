@@ -140,10 +140,76 @@ export default {
     afterRender: () => {
         // Modal Logic
         document.getElementById('btn-manual').addEventListener('click', () => {
-            Modal.show('User Manual', '<div class="p-4"><p>Detailed manual content here.</p></div>');
+            const manualContent = `
+                <div class="p-6 max-h-[60vh] overflow-y-auto space-y-6">
+                    <section>
+                        <h3 class="font-bold text-lg text-slate-900 mb-2 flex items-center gap-2">
+                            <span class="bg-blue-100 text-blue-600 w-6 h-6 rounded-full flex items-center justify-center text-xs">1</span>
+                            Login
+                        </h3>
+                        <p class="text-slate-600 text-sm pl-8">Select your user type (Student or Staff), enter your ID and password to access the system.</p>
+                    </section>
+                    
+                    <section>
+                        <h3 class="font-bold text-lg text-slate-900 mb-2 flex items-center gap-2">
+                            <span class="bg-blue-100 text-blue-600 w-6 h-6 rounded-full flex items-center justify-center text-xs">2</span>
+                            Dashboard Navigation
+                        </h3>
+                        <p class="text-slate-600 text-sm pl-8">Use the <strong>Quick Actions</strong> cards to jump to Booking, History, or Reviews. You can also use the central search bar to find specific facilities by date.</p>
+                    </section>
+
+                    <section>
+                        <h3 class="font-bold text-lg text-slate-900 mb-2 flex items-center gap-2">
+                            <span class="bg-blue-100 text-blue-600 w-6 h-6 rounded-full flex items-center justify-center text-xs">3</span>
+                            Making a Reservation
+                        </h3>
+                        <ul class="list-disc pl-12 text-slate-600 text-sm space-y-1">
+                            <li>Navigate to the <strong>Book Now</strong> page.</li>
+                            <li>Select your desired sport/facility and use the date picker/calendar.</li>
+                            <li>Click on an available time slot (White slots are available, Red are booked).</li>
+                            <li>Review details in the popup, select rental equipment if needed, and confirm.</li>
+                        </ul>
+                    </section>
+
+                    <section>
+                        <h3 class="font-bold text-lg text-slate-900 mb-2 flex items-center gap-2">
+                            <span class="bg-blue-100 text-blue-600 w-6 h-6 rounded-full flex items-center justify-center text-xs">4</span>
+                            Managing Bookings
+                        </h3>
+                        <p class="text-slate-600 text-sm pl-8">Go to <strong>My Bookings</strong> to view upcoming or past sessions. You can cancel upcoming bookings from this page if your plans change.</p>
+                    </section>
+                </div>
+            `;
+            Modal.show('User Manual', manualContent);
         });
         document.getElementById('btn-rules').addEventListener('click', () => {
-            Modal.show('User Rules', '<div class="p-4"><p>Detailed rules content here.</p></div>');
+            const rulesContent = `
+                <div class="p-6 max-h-[60vh] overflow-y-auto">
+                    <p class="mb-4 text-sm font-bold text-slate-700 bg-amber-50 border border-amber-100 p-3 rounded-lg">
+                        Please read the following regulations carefully before using the facilities.
+                    </p>
+                    <ol class="list-decimal pl-5 space-y-3 text-sm text-slate-600 leading-relaxed">
+                        <li>All applications must be made no later than <strong>7 days</strong> from the date of use.</li>
+                        <li>Booking time is from <strong>8.00 am to 10.00 pm</strong> every day EXCEPT ON <strong>FRIDAY AND SATURDAY</strong> all facilities are CLOSED for any use.</li>
+                        <li>Applicants must submit a copy of the approval confirmation received via email sent by the system as proof of permission to use the facility on the date of use.</li>
+                        <li>If the applicant does not show up within <strong>30 minutes</strong>, the hall or court will be closed and the booking will automatically be cancelled.</li>
+                        <li>The maximum period of use is <strong>2 hours</strong> and a minimum of 1 hour for each facility booking.</li>
+                        <li>Use of more than 2 hours must be applied for in writing to the Sports Center.</li>
+                        <li>Users are only eligible to apply for 1 date for each application, and are eligible to make a new application after the approved date of use of the facility ends.</li>
+                        <li>Users must ensure that the facility used is in a clean condition before, during and after use.</li>
+                        <li>Users are prohibited from smoking within the university grounds.</li>
+                        <li>Users are prohibited from bringing food and alcoholic beverages into the university grounds.</li>
+                        <li>It is not permitted to bring any equipment such as tables or chairs into the court without permission from the Sports Center.</li>
+                        <li>Users must wear <strong>sports clothes and sports shoes</strong> so as not to damage the court surface.</li>
+                        <li>Users must dress modestly and not be conspicuous throughout the use of the court.</li>
+                        <li>Users must cooperate fully with the staff on duty and not obstruct the staff from carrying out monitoring tasks.</li>
+                        <li>Users must comply with all instructions/regulations when using the court.</li>
+                        <li>A compound will be imposed if any user is found to not comply with all the regulations that have been set.</li>
+                        <li>The Sports Center Administration reserves the right to cancel the application immediately if there is a program overlap with the University Management.</li>
+                    </ol>
+                </div>
+            `;
+            Modal.show('Usage Rules & Regulations', rulesContent);
         });
 
         // App Logic

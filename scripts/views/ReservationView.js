@@ -49,9 +49,11 @@ export default {
                         <label class="block text-sm font-bold text-slate-900 mb-3">Facility</label>
                         <div class="relative">
                             <select id="facility-select" class="w-full appearance-none bg-white border border-slate-200 rounded-xl py-3 px-4 text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer hover:border-slate-300 transition-colors">
-                                <option>Main Gymnasium</option>
-                                <option>Annex Court</option>
-                                <option>Outdoor Fields</option>
+                                <option>Volleyball Court</option>
+                                <option>Badminton Court</option>
+                                <option>Tennis Court</option>
+                                <option>Swimming Pool</option>
+                                <option>Gymnasium</option>
                             </select>
                             <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">expand_more</span>
                         </div>
@@ -93,8 +95,8 @@ export default {
                                 <span class="text-sm text-slate-500 font-medium">Available</span>
                             </div>
                              <div class="flex items-center gap-3">
-                                <div class="w-5 h-5 rounded-md border border-slate-100 bg-slate-50 relative overflow-hidden">
-                                     <div class="absolute inset-0" style="background-image: repeating-linear-gradient(45deg, transparent, transparent 2px, #cbd5e1 2px, #cbd5e1 3px);"></div>
+                                <div class="w-5 h-5 rounded-md border border-red-200 bg-red-50 relative overflow-hidden">
+                                     <div class="absolute inset-0" style="background-image: repeating-linear-gradient(45deg, transparent, transparent 2px, #fecaca 2px, #fecaca 3px);"></div>
                                 </div>
                                 <span class="text-sm text-slate-500 font-medium">Booked</span>
                             </div>
@@ -123,8 +125,8 @@ export default {
                         <div class="flex items-center gap-6">
                             <span class="text-sm font-bold text-slate-500">Week View</span>
                             <div class="flex bg-slate-100 p-1 rounded-lg">
-                                <button class="p-1.5 rounded-md bg-white text-primary shadow-sm"><span class="material-symbols-outlined text-xl">view_week</span></button>
-                                <button class="p-1.5 rounded-md text-slate-400 hover:text-slate-600"><span class="material-symbols-outlined text-xl">list</span></button>
+                                <button id="btn-view-week" class="p-1.5 rounded-md bg-white text-primary shadow-sm transition-all"><span class="material-symbols-outlined text-xl">view_week</span></button>
+                                <button id="btn-view-list" class="p-1.5 rounded-md text-slate-400 hover:text-slate-600 transition-all"><span class="material-symbols-outlined text-xl">list</span></button>
                             </div>
                         </div>
                      </div>
@@ -154,6 +156,7 @@ export default {
         // --- STATE ---
         let currentDate = new Date(); // The reference date for "Calendar"
         let currentWeekStart = getStartOfWeek(currentDate);
+        let currentView = 'week'; // 'week' | 'list'
 
         const params = new URLSearchParams(window.location.search);
         let selectedSport = params.get('sport') || 'Badminton';
@@ -172,6 +175,26 @@ export default {
         const gridHeader = document.getElementById('grid-header-days');
         const gridBody = document.getElementById('grid-body-slots');
         const sportButtons = document.querySelectorAll('.sport-filter-btn');
+        const btnViewWeek = document.getElementById('btn-view-week');
+        const btnViewList = document.getElementById('btn-view-list');
+        const facilitySelect = document.getElementById('facility-select');
+
+        // Maps for syncing
+        const sportToFacility = {
+            'Badminton': 'Badminton Court',
+            'Tennis': 'Tennis Court',
+            'Volleyball': 'Volleyball Court',
+            'Swimming': 'Swimming Pool',
+            'Gym': 'Gymnasium'
+        };
+
+        const facilityToSport = {
+            'Badminton Court': 'Badminton',
+            'Tennis Court': 'Tennis',
+            'Volleyball Court': 'Volleyball',
+            'Swimming Pool': 'Swimming',
+            'Gymnasium': 'Gym'
+        };
 
         // --- HELPER FUNCTIONS ---
 
@@ -209,6 +232,11 @@ export default {
                     btn.querySelector('.material-symbols-outlined').style.color = '#64748b'; // slate-500
                 }
             });
+
+            // Also sync the dropdown
+            if (facilitySelect && sportToFacility[selectedSport]) {
+                facilitySelect.value = sportToFacility[selectedSport];
+            }
         }
 
         function renderMiniCalendar() {
@@ -231,16 +259,15 @@ export default {
             // Days
             for (let i = 1; i <= daysInMonth; i++) {
                 const d = new Date(year, month, i);
-                const isSelected = d.toDateString() === new Date().toDateString(); // Highlight today for now
+                const isSelected = d.toDateString() === currentDate.toDateString();
 
-                // Check if in current displayed week
-                const weekStart = new Date(currentWeekStart);
-                const weekEnd = addDays(weekStart, 6);
-                const isInWeek = d >= weekStart && d <= weekEnd;
+                let classes = 'h-8 w-8 flex items-center justify-center rounded-full cursor-pointer transition-all mx-auto text-sm';
 
-                let classes = 'h-8 w-8 flex items-center justify-center rounded-full cursor-pointer hover:bg-blue-50 transition-colors mx-auto';
-                if (isSelected) classes += ' bg-primary text-white font-bold shadow-md shadow-primary/30';
-                else if (isInWeek) classes += ' bg-blue-50 text-primary font-bold';
+                if (isSelected) {
+                    classes += ' bg-primary text-white font-bold shadow-lg shadow-primary/30 transform scale-105';
+                } else {
+                    classes += ' text-slate-600 hover:bg-blue-50 hover:text-primary hover:font-bold';
+                }
 
                 const el = document.createElement('div');
                 el.className = classes;
@@ -314,12 +341,12 @@ export default {
                     if (booking) {
                         // BOOKED
                         cellClasses += ' bg-slate-50 cursor-not-allowed';
-                        // Pattern overlay
+                        // Pattern overlay - RED style
                         cellContent = `
-                            <div class="absolute inset-x-1 inset-y-1 rounded-lg bg-orange-50 bg-[linear-gradient(45deg,transparent_25%,rgba(249,115,22,0.1)_25%,rgba(249,115,22,0.1)_50%,transparent_50%,transparent_75%,rgba(249,115,22,0.1)_75%,rgba(249,115,22,0.1)_100%)] bg-[length:10px_10px] border border-orange-100 flex items-center justify-center">
-                                <div class="bg-white/90 backdrop-blur-sm px-2 py-1 rounded shadow-sm">
-                                    <span class="text-[10px] font-bold text-orange-600 block leading-tight">VARSITY</span>
-                                    <span class="text-[8px] text-orange-400 block leading-tight">Practice</span>
+                            <div class="absolute inset-x-1 inset-y-1 rounded-lg bg-red-50 bg-[linear-gradient(45deg,transparent_25%,rgba(220,38,38,0.1)_25%,rgba(220,38,38,0.1)_50%,transparent_50%,transparent_75%,rgba(220,38,38,0.1)_75%,rgba(220,38,38,0.1)_100%)] bg-[length:10px_10px] border border-red-200 flex items-center justify-center">
+                                <div class="bg-white/90 backdrop-blur-sm px-2 py-1 rounded shadow-sm border border-red-100">
+                                    <span class="text-[10px] font-bold text-red-600 block leading-tight">BOOKED</span>
+                                    <span class="text-[8px] text-red-400 block leading-tight">Reserved</span>
                                 </div>
                             </div>
                         `;
@@ -351,11 +378,91 @@ export default {
             attachGridListeners();
         }
 
+        function renderListView() {
+            gridBody.innerHTML = '';
+
+            // Re-use grid container but change layout
+            // Or just clear gridHeader and render list in gridBody
+            // Simpler: Just render a list of items for the week
+
+            // Hide grid header days in list view? Or keep them?
+            // Let's hide the day header for list view, it doesn't align
+            gridHeader.style.display = 'none';
+
+            // Find bookings for this week
+            const bookings = [];
+            const existingBookings = store.state.reservations || [];
+
+            for (let i = 0; i < 7; i++) {
+                const date = addDays(currentWeekStart, i);
+                const dateStr = date.toISOString().split('T')[0];
+                const dayBookings = existingBookings.filter(b => b.date === dateStr && b.sport === selectedSport);
+                if (dayBookings.length) {
+                    bookings.push({ date, items: dayBookings });
+                }
+            }
+
+            if (bookings.length === 0) {
+                gridBody.innerHTML = `
+                    <div class="col-span-8 flex flex-col items-center justify-center py-20">
+                        <div class="bg-slate-50 p-4 rounded-full mb-2">
+                             <span class="material-symbols-outlined text-4xl text-slate-300">event_busy</span>
+                        </div>
+                        <p class="text-slate-500 font-bold">No bookings this week</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Render List
+            let listHtml = '<div class="col-span-8 p-6 space-y-4">';
+            bookings.forEach(group => {
+                listHtml += `
+                    <div>
+                        <h4 class="font-bold text-slate-900 mb-2 border-b border-slate-100 pb-1">${formatDate(group.date)}</h4>
+                        <div class="space-y-2">
+                            ${group.items.map(item => `
+                                <div class="flex items-center gap-4 bg-white border border-slate-200 p-4 rounded-xl shadow-sm">
+                                    <div class="bg-red-50 text-red-600 p-2 rounded-lg font-bold text-xs border border-red-100">
+                                        ${item.time}
+                                    </div>
+                                    <div>
+                                        <div class="font-bold text-slate-800">${item.facility}</div>
+                                        <div class="text-xs text-slate-500">${item.status}</div>
+                                    </div>
+                                    <div class="ml-auto">
+                                         <span class="px-2 py-1 rounded text-[10px] font-bold bg-slate-100 text-slate-600">Reserved</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+            listHtml += '</div>';
+            gridBody.innerHTML = listHtml;
+        }
+
         function renderAll() {
             updateSportSelection();
             renderMiniCalendar();
-            renderWeekHeader();
-            renderWeekGrid();
+
+            // View Logic
+            if (currentView === 'week') {
+                gridHeader.style.display = 'grid'; // Restore
+                renderWeekHeader();
+                renderWeekGrid();
+
+                // Update buttons state
+                btnViewWeek.className = 'p-1.5 rounded-md bg-white text-primary shadow-sm transition-all';
+                btnViewList.className = 'p-1.5 rounded-md text-slate-400 hover:text-slate-600 transition-all';
+            } else {
+                renderListView();
+
+                // Update buttons state
+                btnViewList.className = 'p-1.5 rounded-md bg-white text-primary shadow-sm transition-all';
+                btnViewWeek.className = 'p-1.5 rounded-md text-slate-400 hover:text-slate-600 transition-all';
+            }
         }
 
         // --- INTERACTION ---
@@ -481,15 +588,49 @@ export default {
 
                 store.addReservation({
                     sport: selectedSport,
+                    facility: `${selectedSport} Court 1`,
                     date: date,
                     time: time,
                     rental: rentalChecked ? equipmentName : null
                 });
+
+                // Trigger Notification
+                store.addNotification({
+                    title: 'Booking Confirmed',
+                    message: `You successfully booked ${selectedSport} Court 1 for ${new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} at ${time}.`,
+                    type: 'success'
+                });
+
                 modal.remove();
 
-                let msg = 'Booking Confirmed!';
-                if (rentalChecked) msg += ` (Include ${equipmentName} rental)`;
-                alert(msg);
+                // Success Modal
+                const successModal = document.createElement('div');
+                successModal.innerHTML = `
+                <div class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/40 backdrop-blur-[2px] animate-fade-in p-4">
+                    <div class="bg-white w-full max-w-sm rounded-[32px] shadow-2xl overflow-hidden animate-bounce-in p-8 text-center relative">
+                        
+                        <div class="w-20 h-20 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-6 text-green-500 relative">
+                            <span class="material-symbols-outlined text-5xl">check_circle</span>
+                            <div class="absolute inset-0 border-4 border-green-100 rounded-full animate-ping-slow"></div>
+                        </div>
+
+                        <h3 class="text-2xl font-black text-slate-900 mb-2">Booking Confirmed!</h3>
+                        <p class="text-slate-500 font-medium mb-8">
+                            Your reservation for <strong>${selectedSport}</strong> has been successfully placed.
+                            ${rentalChecked ? `<br><span class="text-sm text-orange-500 font-bold mt-2 inline-block"><span class="material-symbols-outlined align-middle text-base mr-1">check</span> Includes ${equipmentName} Rental</span>` : ''}
+                        </p>
+
+                        <button id="success-close-btn" class="w-full py-3.5 bg-slate-900 hover:bg-black text-white rounded-2xl font-bold transition-all shadow-lg hover:shadow-xl active:scale-95">
+                            Done
+                        </button>
+                    </div>
+                </div>
+                `;
+                document.body.appendChild(successModal);
+
+                successModal.querySelector('#success-close-btn').onclick = () => {
+                    successModal.remove();
+                };
 
                 renderWeekGrid(); // Refresh grid
             };
@@ -528,6 +669,31 @@ export default {
             });
         });
 
+
+        // Facility Dropdown Listener
+        if (facilitySelect) {
+            facilitySelect.addEventListener('change', (e) => {
+                const facility = e.target.value;
+                const sport = facilityToSport[facility];
+                if (sport) {
+                    selectedSport = sport;
+                    renderAll();
+                }
+            });
+        }
+
+        // View Toggle Listeners
+        if (btnViewWeek && btnViewList) {
+            btnViewWeek.addEventListener('click', () => {
+                currentView = 'week';
+                renderAll();
+            });
+
+            btnViewList.addEventListener('click', () => {
+                currentView = 'list';
+                renderAll();
+            });
+        }
 
         // Initial Render
         renderAll();

@@ -26,7 +26,9 @@ export default {
                                 <option value="All">All Sports</option>
                                 <option value="Badminton">Badminton Court</option>
                                 <option value="Tennis">Tennis Court</option>
+                                <option value="Gymnasium">Gymnasium</option>
                                 <option value="Volleyball">Volleyball Court</option>
+                                <option value="Swimming Pool">Swimming Pool</option>
                             </select>
                         </div>
                         <div class="w-px bg-slate-200 my-2 hidden sm:block"></div>
