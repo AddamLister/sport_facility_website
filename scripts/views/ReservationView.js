@@ -112,21 +112,24 @@ export default {
                 <section class="lg:col-span-9 flex flex-col h-full bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                      
                      <!-- Grid Header -->
-                     <div class="p-6 border-b border-slate-100 flex items-center justify-between bg-white sticky top-0 z-10">
-                        <div class="flex items-center gap-4">
-                            <button class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-bold transition-colors">Today</button>
-                            <div class="flex items-center gap-1">
-                                <button id="week-prev" class="p-2 hover:bg-slate-100 text-slate-600 rounded-full transition-colors"><span class="material-symbols-outlined">chevron_left</span></button>
-                                <button id="week-next" class="p-2 hover:bg-slate-100 text-slate-600 rounded-full transition-colors"><span class="material-symbols-outlined">chevron_right</span></button>
+                     <!-- Grid Header -->
+                     <div class="p-4 md:p-6 border-b border-slate-100 flex flex-col lg:flex-row items-center justify-between bg-white sticky top-0 z-10 gap-4">
+                        <div class="flex flex-col md:flex-row items-center gap-4 w-full lg:w-auto">
+                            <div class="flex items-center justify-between w-full md:w-auto gap-4">
+                                <button class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-bold transition-colors">Today</button>
+                                <div class="flex items-center gap-1">
+                                    <button id="week-prev" class="p-2 hover:bg-slate-100 text-slate-600 rounded-full transition-colors"><span class="material-symbols-outlined">chevron_left</span></button>
+                                    <button id="week-next" class="p-2 hover:bg-slate-100 text-slate-600 rounded-full transition-colors"><span class="material-symbols-outlined">chevron_right</span></button>
+                                </div>
                             </div>
-                            <h2 id="current-week-label" class="text-xl font-bold text-slate-900 ml-2">--</h2>
+                            <h2 id="current-week-label" class="text-lg md:text-xl font-bold text-slate-900 w-full text-center md:text-left md:w-auto">--</h2>
                         </div>
                         
-                        <div class="flex items-center gap-6">
-                            <span class="text-sm font-bold text-slate-500">Week View</span>
+                        <div class="flex items-center justify-between w-full lg:w-auto gap-4 pt-2 lg:pt-0 border-t lg:border-none border-slate-50">
+                            <span class="text-sm font-bold text-slate-500">View Mode</span>
                             <div class="flex bg-slate-100 p-1 rounded-lg">
-                                <button id="btn-view-week" class="p-1.5 rounded-md bg-white text-primary shadow-sm transition-all"><span class="material-symbols-outlined text-xl">view_week</span></button>
-                                <button id="btn-view-list" class="p-1.5 rounded-md text-slate-400 hover:text-slate-600 transition-all"><span class="material-symbols-outlined text-xl">list</span></button>
+                                <button id="btn-view-week" class="p-1.5 rounded-md bg-white text-primary shadow-sm transition-all flex items-center gap-2 px-3"><span class="material-symbols-outlined text-xl">view_week</span> <span class="text-xs font-bold hidden sm:inline">Week</span></button>
+                                <button id="btn-view-list" class="p-1.5 rounded-md text-slate-400 hover:text-slate-600 transition-all flex items-center gap-2 px-3"><span class="material-symbols-outlined text-xl">list</span> <span class="text-xs font-bold hidden sm:inline">List</span></button>
                             </div>
                         </div>
                      </div>
@@ -156,7 +159,7 @@ export default {
         // --- STATE ---
         let currentDate = new Date(); // The reference date for "Calendar"
         let currentWeekStart = getStartOfWeek(currentDate);
-        let currentView = 'week'; // 'week' | 'list'
+        let currentView = window.innerWidth < 768 ? 'list' : 'week'; // Default to list on mobile
 
         const params = new URLSearchParams(window.location.search);
         let selectedSport = params.get('sport') || 'Badminton';
@@ -450,18 +453,20 @@ export default {
             // View Logic
             if (currentView === 'week') {
                 gridHeader.style.display = 'grid'; // Restore
+                gridBody.classList.add('min-w-[800px]'); // Ensure scrolling for grid
                 renderWeekHeader();
                 renderWeekGrid();
 
                 // Update buttons state
-                btnViewWeek.className = 'p-1.5 rounded-md bg-white text-primary shadow-sm transition-all';
-                btnViewList.className = 'p-1.5 rounded-md text-slate-400 hover:text-slate-600 transition-all';
+                btnViewWeek.className = 'p-1.5 rounded-md bg-white text-primary shadow-sm transition-all flex items-center gap-2 px-3';
+                btnViewList.className = 'p-1.5 rounded-md text-slate-400 hover:text-slate-600 transition-all flex items-center gap-2 px-3';
             } else {
+                gridBody.classList.remove('min-w-[800px]'); // Remove scroll constraint for list
                 renderListView();
 
                 // Update buttons state
-                btnViewList.className = 'p-1.5 rounded-md bg-white text-primary shadow-sm transition-all';
-                btnViewWeek.className = 'p-1.5 rounded-md text-slate-400 hover:text-slate-600 transition-all';
+                btnViewList.className = 'p-1.5 rounded-md bg-white text-primary shadow-sm transition-all flex items-center gap-2 px-3';
+                btnViewWeek.className = 'p-1.5 rounded-md text-slate-400 hover:text-slate-600 transition-all flex items-center gap-2 px-3';
             }
         }
 
